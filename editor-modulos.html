@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAYN · Editor Directo PRO v17.3</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{
+  --bg:#06080a;
+  --bg2:#0a0d10;
+  --panel:#101419;
+  --panel2:#151a20;
+  --line:#27313a;
+  --line2:#35424d;
+  --text:#f5f7fa;
+  --muted:#9da8b4;
+  --orange:#ff7a00;
+  --orange2:#ff9b22;
+  --blue:#42a5ff;
+  --green:#35d06f;
+  --danger:#ff4d4d;
+  --top:78px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 10% 0%,rgba(255,122,0,.17),transparent 32%),radial-gradient(circle at 80% 30%,rgba(66,165,255,.08),transparent 28%),linear-gradient(135deg,#090d11 0%,#050607 50%,#0a0d10 100%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.23;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:42px 42px}
+button,input,select{font:inherit}
+button{border:1px solid var(--line2);background:linear-gradient(180deg,#1b222a,#11171d);color:#fff;border-radius:12px;padding:10px 13px;font-weight:850;cursor:pointer;transition:.15s ease}
+button:hover{border-color:#5b6875;transform:translateY(-1px)}
+button.primary{border-color:#ff8a12;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#14100a;box-shadow:0 10px 30px rgba(255,122,0,.22)}
+button.ghost{background:rgba(255,255,255,.035)}
+button.danger{border-color:#6b2a2a;background:linear-gradient(180deg,#251414,#170b0b);color:#ffb6b6}
+input,select{width:100%;background:#080b0e;border:1px solid var(--line2);color:#fff;border-radius:10px;padding:10px 11px;outline:none}
+input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,122,0,.12)}
+label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:900;margin:0 0 6px}
+.topbar{height:var(--top);display:grid;grid-template-columns:320px 1fr auto;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(14,18,23,.96),rgba(8,11,14,.96));box-shadow:0 18px 45px rgba(0,0,0,.36)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 0 16px rgba(255,122,0,.35))}
+.brandText strong{display:block;font-size:22px;letter-spacing:.6px}.brandText span{display:block;color:var(--orange);font-size:12px;font-weight:950;letter-spacing:4px;margin-top:2px}
+.modeTitle{min-width:0}.modeTitle b{display:block;font-size:18px}.modeTitle span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.topActions{display:flex;align-items:center;gap:10px;white-space:nowrap}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:9px 12px;color:#d8dee5;font-weight:800;font-size:13px}.pill.ok{color:#91f2ac;border-color:#1f5c35;background:rgba(45,170,85,.08)}.back{color:#fff;text-decoration:none;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px;font-weight:850}
+.editor{height:calc(100vh - var(--top));display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:14px;min-height:0}
+.builder{display:grid;grid-template-columns:1.1fr 1.1fr auto;gap:12px;align-items:stretch}.card{border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(20,26,32,.92),rgba(10,14,18,.92));border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.cardHeader{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}.cardHeader h3{margin:0;font-size:13px;letter-spacing:.7px;text-transform:uppercase}.cardHeader small{color:var(--muted);font-weight:700}
+.formGrid{padding:14px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.formGrid.modules{grid-template-columns:repeat(4,1fr)}.inlineActions{padding:0 16px 14px;display:flex;gap:10px;flex-wrap:wrap}.shortcutPanel{padding:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:center}.shortcutPanel button{min-width:124px}
+.stage{position:relative;min-height:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:linear-gradient(180deg,rgba(9,13,17,.96),rgba(5,7,9,.96));box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 24px 55px rgba(0,0,0,.34)}
+#canvas2d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}.dragging #canvas2d{cursor:grabbing}
+.hud{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.hudGroup{display:flex;gap:8px;flex-wrap:wrap}.hud .pill{backdrop-filter:blur(10px);background:rgba(10,13,17,.68);pointer-events:auto}.legend{position:absolute;left:16px;bottom:16px;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px;background:rgba(10,13,17,.72);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:9px 12px;backdrop-filter:blur(10px)}.dot{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px currentColor}.dot.sel{background:var(--orange)}
+.inspector{position:absolute;right:16px;top:72px;width:310px;display:none;padding:14px;background:linear-gradient(180deg,rgba(20,26,32,.95),rgba(9,12,16,.95));border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 22px 55px rgba(0,0,0,.46);backdrop-filter:blur(12px)}.inspector.active{display:block}.inspector h3{margin:0 0 10px}.inspectorGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.inspectorActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.metric{padding:13px 14px}.metric span{display:block;color:var(--muted);font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.45px}.metric b{display:block;font-size:20px;margin-top:5px}.metric b.orange{color:var(--orange)}.metric b.blue{color:var(--blue)}.metric b.green{color:var(--green)}
+.breakdownDrawer{position:absolute;left:16px;right:16px;bottom:58px;max-height:42%;display:none;overflow:auto;padding:14px;background:rgba(10,13,17,.9);border:1px solid rgba(255,255,255,.1);border-radius:18px;box-shadow:0 20px 45px rgba(0,0,0,.45);backdrop-filter:blur(12px)}.breakdownDrawer.active{display:block}.miniTable{width:100%;border-collapse:collapse;font-size:12px}.miniTable th,.miniTable td{padding:8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}.miniTable th{color:var(--orange);background:rgba(255,122,0,.05)}
+.toast{position:fixed;right:18px;bottom:18px;background:#10161b;border:1px solid rgba(255,255,255,.13);border-left:4px solid var(--orange);border-radius:14px;padding:12px 14px;box-shadow:0 18px 38px rgba(0,0,0,.35);display:none}.toast.show{display:block}
+@media(max-width:1150px){html,body{overflow:auto}.topbar{grid-template-columns:1fr;height:auto;padding:12px}.topActions{flex-wrap:wrap}.editor{height:auto}.builder{grid-template-columns:1fr}.stage{height:620px}.summary{grid-template-columns:repeat(2,1fr)}.inspector{position:absolute;left:16px;right:16px;width:auto}.formGrid,.formGrid.modules{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="/logo.png" alt="KAYN"><div class="brandText"><strong>KAYN</strong><span>ANDAMIOS</span></div></div>
+  <div class="modeTitle"><b>Editor Directo PRO</b><span>Crea por medidas o módulos, edita moviendo piezas directamente sobre el plano.</span></div>
+  <div class="topActions"><span id="syncBadge" class="pill ok">● Sincronizado</span><a class="back" href="/index.html">← Inicio</a></div>
+</header>
+
+<div class="editor">
+  <section class="builder">
+    <div class="card">
+      <div class="cardHeader"><h3>Crear por medidas</h3><small>Largo · Alto · Ancho</small></div>
+      <div class="formGrid">
+        <div><label>Largo total</label><input id="genLargo" type="number" value="12" step="0.01"></div>
+        <div><label>Alto total</label><input id="genAlto" type="number" value="6" step="0.01"></div>
+        <div><label>Ancho / fondo</label><input id="genAncho" type="number" value="0.73" step="0.01"></div>
+        <div><label>Tramo estándar</label><input id="genModulo" type="number" value="3" step="0.01"></div>
+      </div>
+      <div class="inlineActions"><button class="primary" onclick="generateByMeasures()">Generar andamio</button><button class="ghost" onclick="appendByMeasures()">Añadir al plano</button></div>
+    </div>
+
+    <div class="card">
+      <div class="cardHeader"><h3>Crear por módulos</h3><small>Tramos · Niveles · Profundidad</small></div>
+      <div class="formGrid modules">
+        <div><label>Módulos largo</label><input id="modCols" type="number" value="4" step="1"></div>
+        <div><label>Niveles alto</label><input id="modLevels" type="number" value="3" step="1"></div>
+        <div><label>Profundidad</label><input id="modDepth" type="number" value="1" step="1"></div>
+        <div><label>Medida módulo</label><input id="modSize" type="number" value="3" step="0.01"></div>
+      </div>
+      <div class="inlineActions"><button class="primary" onclick="generateByModules()">Generar por módulos</button><button class="ghost" onclick="appendByModules()">Añadir al plano</button></div>
+    </div>
+
+    <div class="card shortcutPanel">
+      <button onclick="addModule()">+ Módulo</button>
+      <button onclick="duplicateSelected()">Duplicar</button>
+      <button onclick="deleteSelected()" class="danger">Eliminar</button>
+      <button onclick="toggleBreakdown()">Despiece</button>
+      <button onclick="resetView()">Centrar</button>
+      <button onclick="saveProject()" class="primary">Guardar</button>
+    </div>
+  </section>
+
+  <section class="stage" id="stage">
+    <canvas id="canvas2d"></canvas>
+    <div class="hud">
+      <div class="hudGroup">
+        <span class="pill">Plano único 2D</span>
+        <span class="pill">Arrastra módulos para mover</span>
+        <span class="pill">Rueda: zoom</span>
+      </div>
+      <div class="hudGroup">
+        <button class="ghost" onclick="sync3D()">Guardar para 3D</button>
+        <button class="ghost" onclick="open3D()">Abrir 3D Oficial</button>
+      </div>
+    </div>
+
+    <aside id="inspector" class="inspector">
+      <h3>Módulo seleccionado</h3>
+      <div class="inspectorGrid">
+        <div><label>Tipo</label><select id="propTipo" onchange="updateSelectedFromProps()"><option>modulo</option><option>marco</option><option>medio</option><option>paso</option><option>diagonal</option><option>plataforma</option><option>escalera</option><option>rodapie</option></select></div>
+        <div><label>Niveles</label><input id="propNiveles" type="number" step="1" onchange="updateSelectedFromProps()"></div>
+        <div><label>Largo</label><input id="propLargo" type="number" step="0.01" onchange="updateSelectedFromProps()"></div>
+        <div><label>Ancho</label><input id="propAncho" type="number" step="0.01" onchange="updateSelectedFromProps()"></div>
+        <div><label>X</label><input id="propX" type="number" step="0.5" onchange="updateSelectedFromProps()"></div>
+        <div><label>Y</label><input id="propY" type="number" step="0.5" onchange="updateSelectedFromProps()"></div>
+      </div>
+      <div style="margin-top:9px"><label>Nota</label><input id="propNota" placeholder="Ej: fachada norte, paso, esquina..." onchange="updateSelectedFromProps()"></div>
+      <div class="inspectorActions"><button class="primary" onclick="updateSelectedFromProps()">Aplicar</button><button onclick="togglePaso()">Paso</button><button onclick="duplicateSelected()">Duplicar</button><button class="danger" onclick="deleteSelected()">Eliminar</button></div>
+    </aside>
+
+    <div id="breakdownDrawer" class="breakdownDrawer"><div id="breakdown"></div></div>
+    <div class="legend"><span class="dot"></span> Módulo <span class="dot sel"></span> Seleccionado <span>Snap 0,5 m</span></div>
+  </section>
+
+  <section class="summary">
+    <div class="card metric"><span>Módulos</span><b id="mMods" class="orange">0</b></div>
+    <div class="card metric"><span>Superficie aprox.</span><b id="mArea" class="blue">0 m²</b></div>
+    <div class="card metric"><span>Niveles máx.</span><b id="mLevels">0</b></div>
+    <div class="card metric"><span>Piezas estimadas</span><b id="mPieces">0</b></div>
+    <div class="card metric"><span>Selección</span><b id="mSel" class="green">Ninguno</b></div>
+  </section>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const GRID=.5;
+let PX=72;
+let currentTool='modulo';
+let modules=[];
+let selected=null;
+let dirty=false;
+let panX=120, panY=120, scale=1;
+let dragging=false, panning=false, dragOff={x:0,y:0}, lastPointer={x:0,y:0};
+const canvas=document.getElementById('canvas2d');
+const ctx=canvas.getContext('2d');
+const stage=document.getElementById('stage');
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200)}
+function setDirty(v=true){dirty=v;const b=document.getElementById('syncBadge');b.className='pill '+(dirty?'':'ok');b.textContent=dirty?'● Cambios pendientes':'● Sincronizado'}
+function resizeCanvas(){const r=stage.getBoundingClientRect();canvas.width=Math.max(900,Math.floor(r.width*devicePixelRatio));canvas.height=Math.max(520,Math.floor(r.height*devicePixelRatio));ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);drawAll()}
+window.addEventListener('resize',resizeCanvas);
+function snap(v){return Math.round(v/GRID)*GRID}
+function worldToScreen(x,y){return {x:x*PX*scale+panX,y:y*PX*scale+panY}}
+function screenToWorld(x,y){return {x:(x-panX)/(PX*scale),y:(y-panY)/(PX*scale)}}
+function normalizeModule(m){return {id:m.id||Date.now()+Math.random(),tipo:m.tipo||'modulo',x:Number(m.x)||0,y:Number(m.y)||0,largo:Number(m.largo)||3,ancho:Number(m.ancho)||.73,niveles:Number(m.niveles)||3,paso:!!m.paso,sistema:m.sistema||'Europeo',estado:m.estado||'Activo',nota:m.nota||''}}
+function createLine({startX=0,startY=0,largo=12,ancho=.73,alto=6,mod=3}){const n=Math.max(1,Math.round(alto/2));const c=Math.max(1,Math.ceil(largo/mod));const arr=[];for(let i=0;i<c;i++){const rest=largo-i*mod;arr.push(normalizeModule({tipo:'modulo',x:startX+i*mod,y:startY,largo:Math.min(mod,Math.max(.5,rest)),ancho,niveles:n}))}return arr}
+function generateByMeasures(){const largo=parseFloat(genLargo.value||12), ancho=parseFloat(genAncho.value||.73), alto=parseFloat(genAlto.value||6), mod=parseFloat(genModulo.value||3);modules=createLine({largo,ancho,alto,mod});selected=modules[0]?.id||null;resetView(false);sync();toast('Andamio generado por medidas')}
+function appendByMeasures(){const x=modules.length?Math.max(...modules.map(m=>m.x+m.largo))+1:0;const largo=parseFloat(genLargo.value||12), ancho=parseFloat(genAncho.value||.73), alto=parseFloat(genAlto.value||6), mod=parseFloat(genModulo.value||3);const arr=createLine({startX:snap(x),largo,ancho,alto,mod});modules.push(...arr);selected=arr[0]?.id||selected;sync();toast('Andamio añadido al plano')}
+function generateByModules(){const cols=Math.max(1,parseInt(modCols.value||4)), levels=Math.max(1,parseInt(modLevels.value||3)), depth=Math.max(1,parseInt(modDepth.value||1)), size=parseFloat(modSize.value||3);modules=[];for(let d=0;d<depth;d++){for(let i=0;i<cols;i++){modules.push(normalizeModule({tipo:'modulo',x:i*size,y:d*.85,largo:size,ancho:.73,niveles:levels}))}}selected=modules[0]?.id||null;resetView(false);sync();toast('Andamio generado por módulos')}
+function appendByModules(){const x=modules.length?Math.max(...modules.map(m=>m.x+m.largo))+1:0;const cols=Math.max(1,parseInt(modCols.value||4)), levels=Math.max(1,parseInt(modLevels.value||3)), depth=Math.max(1,parseInt(modDepth.value||1)), size=parseFloat(modSize.value||3);const arr=[];for(let d=0;d<depth;d++){for(let i=0;i<cols;i++){arr.push(normalizeModule({tipo:'modulo',x:snap(x+i*size),y:d*.85,largo:size,ancho:.73,niveles:levels}))}}modules.push(...arr);selected=arr[0]?.id||selected;sync();toast('Bloque de módulos añadido')}
+function addModule(){const x=modules.length?Math.max(...modules.map(m=>m.x+m.largo)):0;const m=normalizeModule({tipo:'modulo',x:snap(x+.5),y:0,largo:parseFloat(modSize.value||3),ancho:.73,niveles:parseInt(modLevels.value||3)});modules.push(m);selected=m.id;sync()}
+function duplicateSelected(){const m=modules.find(a=>a.id===selected);if(!m){toast('Selecciona un módulo primero');return}const c=normalizeModule({...m,id:Date.now()+Math.random(),x:snap(m.x+m.largo+.5)});modules.push(c);selected=c.id;sync();toast('Módulo duplicado')}
+function deleteSelected(){if(!selected)return;modules=modules.filter(m=>m.id!==selected);selected=modules[0]?.id||null;sync();toast('Módulo eliminado')}
+function togglePaso(){const m=modules.find(a=>a.id===selected);if(m){m.paso=!m.paso;m.tipo=m.paso?'paso':'modulo';sync()}}
+function resetView(redraw=true){panX=90;panY=140;scale=1;if(redraw)drawAll()}
+function hit(wx,wy){for(let i=modules.length-1;i>=0;i--){const m=modules[i];if(m.estado==='Oculto')continue;if(wx>=m.x&&wx<=m.x+m.largo&&wy>=m.y&&wy<=m.y+m.ancho)return m}return null}
+function drawGrid(w,h){ctx.clearRect(0,0,w,h);ctx.fillStyle='#070a0d';ctx.fillRect(0,0,w,h);const step=Math.max(10,PX*scale*GRID);ctx.strokeStyle='rgba(255,255,255,.055)';ctx.lineWidth=1;for(let x=panX%step;x<w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=panY%step;y<h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle='rgba(255,122,0,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,panY);ctx.lineTo(w,panY);ctx.stroke();ctx.beginPath();ctx.moveTo(panX,0);ctx.lineTo(panX,h);ctx.stroke()}
+function drawModule(m){if(m.estado==='Oculto')return;const p=worldToScreen(m.x,m.y), w=m.largo*PX*scale, h=m.ancho*PX*scale, sel=m.id===selected;ctx.save();ctx.fillStyle=sel?'rgba(255,122,0,.28)':(m.paso?'rgba(255,155,34,.14)':'rgba(66,165,255,.13)');ctx.strokeStyle=sel?'#ff8a12':(m.paso?'#ff9b22':'#42a5ff');ctx.lineWidth=sel?4:2;roundRect(ctx,p.x,p.y,w,h,10,true,true);ctx.strokeStyle='rgba(255,255,255,.62)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x+10,p.y+h-10);ctx.lineTo(p.x+w-10,p.y+10);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x+10,p.y+10);ctx.lineTo(p.x+w-10,p.y+h-10);ctx.stroke();const cols=Math.max(2,Math.round(m.largo/1.5)+1);ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;for(let i=1;i<cols;i++){const xx=p.x+w*i/cols;ctx.beginPath();ctx.moveTo(xx,p.y+4);ctx.lineTo(xx,p.y+h-4);ctx.stroke()}if(sel){drawHandles(p.x,p.y,w,h)}ctx.fillStyle='#f8fbff';ctx.font='700 12px Arial';ctx.fillText((m.paso?'PASO · ':'')+m.largo.toFixed(2)+'m · '+m.niveles+' niv.',p.x+10,p.y+21);ctx.restore()}
+function drawHandles(x,y,w,h){ctx.fillStyle='#ff8a12';ctx.strokeStyle='#111';ctx.lineWidth=2;[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,5,0,Math.PI*2);ctx.fill();ctx.stroke()})}
+function roundRect(c,x,y,w,h,r,fill,stroke){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(fill)c.fill();if(stroke)c.stroke()}
+function drawAll(){const w=canvas.clientWidth,h=canvas.clientHeight;drawGrid(w,h);modules.forEach(drawModule)}
+function calcBreakdown(){const bd={};const add=(k,q,w=0)=>{if(!bd[k])bd[k]={qty:0,weight:0};bd[k].qty+=Math.round(q);bd[k].weight+=Math.round(q*w*10)/10};modules.forEach(m=>{if(m.estado==='Oculto')return;const len=m.largo.toFixed(2)+' m',n=Number(m.niveles)||1;if(m.paso)add('Marcos de paso '+len,1,18);else add('Marcos europeos 2.00 m',2*n,16);add('Plataformas '+len,n,22);add('Diagonales '+len,n,6);add('Barandillas '+len,n*2,5);add('Rodapiés '+len,n,4);add('Husillos / bases',2,4.5)});return bd}
+function renderBreakdown(){const bd=calcBreakdown(),rows=Object.entries(bd).sort((a,b)=>a[0].localeCompare(b[0]));const totalQty=rows.reduce((a,r)=>a+r[1].qty,0),totalWeight=rows.reduce((a,r)=>a+r[1].weight,0);breakdown.innerHTML='<table class="miniTable"><tr><th>Pieza</th><th>Cantidad</th><th>Peso aprox.</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1].qty+'</td><td>'+r[1].weight.toFixed(1)+' kg</td></tr>').join('')+'</table><p style="color:#9da8b4;font-weight:800">Total: '+totalQty+' piezas · '+totalWeight.toFixed(1)+' kg</p>';mPieces.textContent=totalQty}
+function toggleBreakdown(){breakdownDrawer.classList.toggle('active')}
+function updateStats(){const area=modules.reduce((a,m)=>a+m.largo*m.ancho*(m.niveles||1),0);const maxN=modules.reduce((a,m)=>Math.max(a,m.niveles||1),0);mMods.textContent=modules.length;mArea.textContent=area.toFixed(2)+' m²';mLevels.textContent=maxN;mSel.textContent=selected?'Seleccionado':'Ninguno'}
+function renderProps(){const m=modules.find(a=>a.id===selected);inspector.classList.toggle('active',!!m);if(!m)return;propTipo.value=m.tipo;propLargo.value=m.largo;propAncho.value=m.ancho;propNiveles.value=m.niveles;propX.value=m.x;propY.value=m.y;propNota.value=m.nota||''}
+function updateSelectedFromProps(){const m=modules.find(a=>a.id===selected);if(!m)return;m.tipo=propTipo.value;m.largo=parseFloat(propLargo.value||m.largo);m.ancho=parseFloat(propAncho.value||m.ancho);m.niveles=parseInt(propNiveles.value||m.niveles);m.x=snap(parseFloat(propX.value||m.x));m.y=snap(parseFloat(propY.value||m.y));m.nota=propNota.value||'';m.paso=m.tipo==='paso';sync()}
+function sync(){modules=modules.map(normalizeModule);localStorage.kaynEditorModulos=JSON.stringify({modules});coreSync();drawAll();renderProps();renderBreakdown();updateStats();setDirty(true)}
+function saveProject(){localStorage.kaynEditorModulos=JSON.stringify({modules});coreSync();setDirty(false);toast('Proyecto guardado')}
+function sync3D(){saveProject();toast('Proyecto preparado para el 3D oficial')}
+function open3D(){sync3D();window.open('/kayn-3d.html','_blank')}
+function coreSync(){window.coreEngine=window.coreEngine||{version:'17.3',project:{id:'kayn-'+Date.now(),name:'Proyecto KAYN',updatedAt:new Date().toISOString()},modules:[],selection:[],breakdown:{},settings:{system:'Europeo'},history:[]};window.coreEngine.version='17.3';window.coreEngine.modules=modules;window.coreEngine.selection=selected?[selected]:[];window.coreEngine.project.updatedAt=new Date().toISOString();localStorage.kaynCoreEngine=JSON.stringify(window.coreEngine)}
+function coreLoad(){try{const saved=JSON.parse(localStorage.kaynCoreEngine||'null');if(saved&&Array.isArray(saved.modules)&&saved.modules.length){window.coreEngine=saved;modules=saved.modules.map(normalizeModule);selected=saved.selection?.[0]||modules[0]?.id||null;return true}}catch(e){}try{const p=JSON.parse(localStorage.kaynEditorModulos||'{}');if(Array.isArray(p.modules)&&p.modules.length){modules=p.modules.map(normalizeModule);selected=modules[0]?.id||null;return true}}catch(e){}return false}
+function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+canvas.addEventListener('pointerdown',e=>{const p=pos(e),w=screenToWorld(p.x,p.y),m=hit(w.x,w.y);lastPointer=p;if(m){selected=m.id;dragging=true;dragOff.x=w.x-m.x;dragOff.y=w.y-m.y;stage.classList.add('dragging');sync()}else{selected=null;panning=true;renderProps();drawAll();updateStats()}canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{const p=pos(e);if(dragging){const w=screenToWorld(p.x,p.y),m=modules.find(a=>a.id===selected);if(m){m.x=snap(w.x-dragOff.x);m.y=snap(w.y-dragOff.y);sync()}}else if(panning){panX+=p.x-lastPointer.x;panY+=p.y-lastPointer.y;drawAll()}lastPointer=p});
+canvas.addEventListener('pointerup',e=>{dragging=false;panning=false;stage.classList.remove('dragging');try{canvas.releasePointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e),before=screenToWorld(p.x,p.y);scale=Math.max(.35,Math.min(3.2,scale*(e.deltaY<0?1.08:.92)));const after=screenToWorld(p.x,p.y);panX+=(after.x-before.x)*PX*scale;panY+=(after.y-before.y)*PX*scale;drawAll()},{passive:false});
+window.addEventListener('keydown',e=>{if(e.key==='Delete')deleteSelected();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();duplicateSelected()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject()}});
+window.addEventListener('beforeunload',coreSync);
+coreLoad();if(!modules.length)generateByMeasures();resizeCanvas();sync();setDirty(false);
+</script>
+</body>
+</html>
